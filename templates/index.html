@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Farmer Assistant</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4fff4;
+            text-align: center;
+            padding: 30px;
+        }
+        h1 {
+            color: #1b5e20;
+        }
+        form {
+            margin: 20px auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            width: 330px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.2);
+        }
+        input, button {
+            width: 90%;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+        button {
+            background-color: #1b5e20;
+            color: white;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #145214;
+        }
+        #replyBox {
+            margin-top: 20px;
+            font-size: 18px;
+            color: #333;
+        }
+        audio {
+            margin-top: 10px;
+        }
+        #micBtn {
+            background-color: #4caf50;
+            border: none;
+            padding: 10px 20px;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        #micBtn:hover {
+            background-color: #2e7d32;
+        }
+    </style>
+</head>
+<body>
+    <h1>🌾 AI Farmer Assistant 🌾</h1>
+
+    <form id="chatForm">
+        <input type="text" id="msg" name="msg" placeholder="Speak or Type your question">
+        <button type="submit">Ask</button>
+        <button type="button" id="micBtn">🎤 Speak</button>
+    </form>
+
+    <div id="replyBox"></div>
+    <audio id="audioPlayer" controls style="display:none;">
+        <source src="" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // Speech recognition setup
+        let recognition;
+        if ("webkitSpeechRecognition" in window) {
+            recognition = new webkitSpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            recognition.lang = "ta-IN"; // default Tamil (auto works too)
+        } else {
+            alert("Sorry, your browser does not support voice input.");
+        }
+
+        // Mic button click
+        document.getElementById("micBtn").addEventListener("click", () => {
+            recognition.start();
+            document.getElementById("msg").placeholder = "🎤 Listening...";
+        });
+
+        recognition.onresult = function(event) {
+            const transcript = event.results[0][0].transcript;
+            document.getElementById("msg").value = transcript;
+            document.getElementById("msg").placeholder = "Speak or Type your question";
+        };
+
+        // Handle form submission
+        const form = document.getElementById("chatForm");
+        const replyBox = document.getElementById("replyBox");
+        const audioPlayer = document.getElementById("audioPlayer");
+
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const formData = new FormData(form);
+
+            const response = await fetch("/get", { method: "POST", body: formData });
+            const data = await response.json();
+
+            // Show text reply
+            replyBox.innerText = "🤖 " + data.reply;
+
+            // Play reply audio
+            audioPlayer.src = data.audio + "?t=" + new Date().getTime();
+            audioPlayer.style.display = "block";
+            audioPlayer.play();
+        });
+    </script>
+</body>
+</html>
