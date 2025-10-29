@@ -2,3 +2,4 @@ Flask
 deep-translator
 gTTS
 langdetect
+gunicorn
